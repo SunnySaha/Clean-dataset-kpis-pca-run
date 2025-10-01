@@ -94,3 +94,41 @@ def load_and_clean(csv_path: str) -> pd.DataFrame:
     return data_csv
    
     
+# ============================ TASK 2 ============================
+def numeric_kpis(df: pd.DataFrame) -> Dict[str, float]:
+    """
+    Task 2 — Basic Numeric KPIs (simple instructions)
+
+    What you will do:
+    - Take the cleaned DataFrame from Task 1.
+    - Compute a few key numbers (no plotting/printing).
+    - Return them in a small dictionary.
+
+    KPIs to compute:
+    - rows          -> number of rows in the cleaned data
+    - cols          -> number of columns
+    - cancel_rate   -> mean of is_canceled
+    - adr_p95       -> 95th percentile of adr
+    - avg_stay_len  -> mean of total nights
+                       (stays_in_week_nights + stays_in_weekend_nights)
+    """
+    cleaned_data = load_and_clean("hotel_bookings.csv")
+    # TODO 1 — rows
+    rows = cleaned_data.shape[0]
+    # TODO 2 — cols
+    cols = cleaned_data.shape[1]
+    # TODO 3 — cancel_rate
+    cancel_rate = cleaned_data["is_canceled"].mean()
+    # TODO 4 — adr_p95
+    adr_p95 = cleaned_data["adr"].quantile(0.95) 
+    # TODO 5 — avg_stay_len
+    avg_stay_len = (cleaned_data["stays_in_week_nights"] + cleaned_data["stays_in_weekend_nights"]).mean()
+    # TODO 6 — package & return
+    return {
+        'rows': rows,
+        'cols': cols,
+        'cancel_rate': cancel_rate,
+        'adr_p95': adr_p95,
+        'avg_stay_len': avg_stay_len
+    }
+
