@@ -1,0 +1,96 @@
+"""
+HW1 — Foundations of Data Science
+Theme: Data preprocessing, EDA, PCA
+Dataset: hotel_bookings.csv
+
+SUBMISSION NOTES
+- Implement functions exactly as named.
+- Do NOT rename columns, and do NOT drop duplicates (beyond Task 1 rules).
+- Expected cleaned shape on the official dataset: (119210, 33).
+"""
+
+from __future__ import annotations
+import pandas as pd
+import numpy as np
+from typing import Dict, List, Tuple
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+
+# ============================ CONSTANTS ============================
+# Exact feature list for PCA. Do NOT change order or names.
+PCA_FEATURES: List[str] = [
+    "lead_time",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "adults",
+    "children",
+    "babies",
+    "previous_cancellations",
+    "previous_bookings_not_canceled",
+    "booking_changes",
+    "days_in_waiting_list",
+    "adr",
+    "required_car_parking_spaces",
+    "total_of_special_requests",
+    "total_guests",
+]
+
+
+# ============================ TASK 1 ============================
+def load_and_clean(csv_path: str) -> pd.DataFrame:
+    """
+    Task 1 — Load & Light Clean (simple instructions)
+
+    What you will do:
+    - Turn the reservation status date into a real date type.
+    - Turn obvious numeric columns into real numbers (bad values become NaN).
+    - Create a new column total_guests = adults + children + babies.
+    - Remove rows where total_guests == 0 (bookings must have guests).
+    - If adr (average daily rate) is negative, set it to NaN (do not drop the row).
+
+    Why this matters:
+    These steps make sure dates are real dates, numbers are real numbers,
+    bookings make sense (no zero guests), and errors are marked as missing values.
+
+    Expected shape on the official dataset:
+    - (119210, 33) after cleaning.
+
+    Return:
+    - DataFrame with all original columns PLUS 'total_guests'.
+    - Do NOT drop duplicates. Do NOT fill other missing values here.
+    """
+
+    # TODO 1 — Read the CSV file into a DataFrame
+    data_csv = pd.read_csv(csv_path)
+    
+    # TODO 2 — Convert reservation_status_date into a proper datetime (invalid -> NaT)
+    data_csv["reservation_status_date"] = pd.to_datetime(data_csv["reservation_status_date"])
+    
+    # TODO 3 — Convert obvious numeric columns to numbers (invalid -> NaN)
+    numeric_cols = [
+        "is_canceled", "lead_time", "stays_in_weekend_nights", "stays_in_week_nights",
+        "adults", "children", "babies",
+        "previous_cancellations", "previous_bookings_not_canceled",
+        "booking_changes", "days_in_waiting_list", "adr",
+        "required_car_parking_spaces", "total_of_special_requests",
+        "arrival_date_year", "arrival_date_day_of_month",
+    ]
+    for col in numeric_cols:
+        data_csv[col] = pd.to_numeric(data_csv[col], errors="coerce")
+
+    
+    # TODO 4 — Create total_guests = adults + children + babies (row-wise sum)
+    data_csv["total_guests"] = data_csv["adults"] + data_csv["children"].fillna(0) + data_csv["babies"]
+    
+    # TODO 5 — Keep only rows where total_guests > 0
+    data_csv = data_csv[data_csv["total_guests"]>0]
+    
+    # TODO 6 — Handle negative prices: if adr < 0, set it to NaN (do NOT drop the row)
+    data_csv["adr"] = data_csv["adr"].mask(data_csv["adr"]<0, np.nan)
+    
+    # TODO 7 — Return the cleaned DataFrame
+    return data_csv
+   
+    
