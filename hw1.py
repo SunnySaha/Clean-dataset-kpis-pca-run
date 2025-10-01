@@ -164,3 +164,48 @@ def categorical_cancel_stats(df: pd.DataFrame) -> Dict[str, object]:
     }
 
 
+# ============================ TASK 4 ============================
+def build_pca_matrix(df: pd.DataFrame) -> np.ndarray:
+    """
+    Task 4 — Build PCA-ready Matrix (simple instructions)
+
+    What you will do:
+    - Use the cleaned DataFrame from Task 1.
+    - Select EXACTLY the 14 numeric features in PCA_FEATURES (in order).
+    - Median-impute missing values, then standardize (z-score).
+    - Return a NumPy array with shape (n_samples, 14), no NaNs.
+    """
+
+    # TODO 1 — select columns in order
+    features = df[PCA_FEATURES]
+    
+    # TODO 2 — median imputation
+    num_array = SimpleImputer(strategy="median").fit_transform(features)
+    # TODO 3 — standardize
+    stan_scaler = StandardScaler().fit_transform(num_array)
+    # TODO 4 — return array
+    return stan_scaler
+    
+
+# ============================ TASK 5 ============================
+def run_pca(X: np.ndarray, n_components: int = 3) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Task 5 — Run PCA (simple instructions)
+
+    What you will do:
+    - Take the PCA-ready matrix X from Task 4 (no NaNs, standardized; shape: (n_samples, 14)).
+    - Fit PCA with n_components=3.
+    - Return TWO arrays:
+        1) explained_variance_ratio_ -> shape (3,)
+        2) components_               -> shape (3, 14)
+    """
+
+    # TODO 1 — init PCA
+
+    # TODO 2 — fit
+    pca = PCA(n_components).fit(X)
+    # TODO 3 — grab arrays
+    return (pca.explained_variance_ratio_, pca.components_)
+    # TODO 4 — return
+   
+# ============================ END OF FILE ============================
