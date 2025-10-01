@@ -132,3 +132,35 @@ def numeric_kpis(df: pd.DataFrame) -> Dict[str, float]:
         'avg_stay_len': avg_stay_len
     }
 
+# ============================ TASK 3 ============================
+def categorical_cancel_stats(df: pd.DataFrame) -> Dict[str, object]:
+    """
+    Task 3 — Categorical EDA (simple instructions)
+
+    What you will do:
+    - Use the cleaned DataFrame from Task 1.
+    - Compute cancellation rates (mean of is_canceled) by:
+        * hotel        -> hotel_rates (dict)
+        * deposit_type -> deposit_rates (dict)
+    - Find the market segment with the highest cancel rate among
+      segments with at least 500 rows -> ('segment', rate_float).
+    """
+
+    # TODO 1 — hotel_rates
+    hotel_rates = df.groupby("hotel")["is_canceled"].mean().to_dict()
+    # TODO 2 — deposit_rates
+    deposit_rates = df.groupby("deposit_type")["is_canceled"].mean().to_dict()
+    # TODO 3 — top_segment_500
+    agg_data = df.groupby("market_segment")["is_canceled"].agg(cancel_rate="mean", count="size")
+    count_500 = agg_data.query("count >= 500")
+    took_top1 = count_500.sort_values("cancel_rate", ascending=False).head(1)
+    
+    top_segment_500 = (took_top1.index[0], float(took_top1["cancel_rate"].iloc[0]))
+    # TODO 4 — return dict
+    return  {
+        'hotel_rates': hotel_rates,
+        'deposit_rates': deposit_rates,
+        'top_segment_500': top_segment_500
+    }
+
+
